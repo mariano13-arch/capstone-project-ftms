@@ -1,7 +1,8 @@
 import os
+from uuid import uuid4
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import exc, text
 from sqlalchemy.engine import Engine
 
 pytestmark = pytest.mark.integration
@@ -9,6 +10,7 @@ pytestmark = pytest.mark.integration
 
 def test_runtime_role_has_only_required_table_privileges(
     integration_engine: Engine,
+    runtime_engine: Engine,
 ) -> None:
     role_name = os.getenv("FTMS_APP_DB_USER", "ftms_app")
     with integration_engine.connect() as connection:
@@ -41,3 +43,72 @@ def test_runtime_role_has_only_required_table_privileges(
         "can_update_events": False,
         "can_delete_events": False,
     }
+
+    vehicle_id = uuid4()
+    event_id = uuid4()
+    with integration_engine.begin() as connection:
+        connection.execute(
+            text(
+                """
+                INSERT INTO fleet.vehicles (id, vehicle_code, display_name)
+                VALUES (:id, :code, 'Runtime Role Test Vehicle')
+                """
+            ),
+            {
+                "id": vehicle_id,
+                "code": f"ROLE-{str(vehicle_id)[:8].upper()}",
+            },
+        )
+
+    with runtime_engine.begin() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM fleet.vehicles")) >= 1
+        connection.execute(
+            text(
+                """
+                INSERT INTO telemetry.events (
+                    event_id, vehicle_id, recorded_at, location,
+                    speed_kph, heading_degrees, raw_payload
+                )
+                VALUES (
+                    :event_id, :vehicle_id, now(),
+                    ST_SetSRID(ST_MakePoint(120.9842, 14.5995), 4326)
+                        ::geography,
+                    10, 0, '{}'::jsonb
+                )
+                """
+            ),
+            {"event_id": event_id, "vehicle_id": vehicle_id},
+        )
+
+    with pytest.raises(exc.DBAPIError):
+        with runtime_engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    UPDATE telemetry.events SET speed_kph = 11
+                    WHERE event_id = :event_id
+                    """
+                ),
+                {"event_id": event_id},
+            )
+
+    with pytest.raises(exc.DBAPIError):
+        with runtime_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "DELETE FROM telemetry.events WHERE event_id = :event_id"
+                ),
+                {"event_id": event_id},
+            )
+
+    with pytest.raises(exc.DBAPIError):
+        with runtime_engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO fleet.vehicles (id, vehicle_code, display_name)
+                    VALUES (:id, 'ROLE-DENIED', 'Denied Vehicle')
+                    """
+                ),
+                {"id": uuid4()},
+            )

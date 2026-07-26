@@ -13,6 +13,7 @@ pytestmark = pytest.mark.integration
 
 def test_latest_status_uses_device_recorded_time(
     integration_engine: Engine,
+    runtime_engine: Engine,
 ) -> None:
     vehicle_id = uuid4()
     now = datetime.now(timezone.utc)
@@ -54,7 +55,7 @@ def test_latest_status_uses_device_recorded_time(
                 },
             )
 
-    with Session(integration_engine) as session:
+    with Session(runtime_engine) as session:
         latest = TelemetryRepository.get_latest_for_vehicle(session, vehicle_id)
 
     assert latest is not None

@@ -16,6 +16,7 @@ pytestmark = pytest.mark.integration
 
 def test_ingestion_duplicate_conflict_and_latest_status(
     integration_engine: Engine,
+    runtime_engine: Engine,
 ) -> None:
     vehicle_id = uuid4()
     event_id = uuid4()
@@ -31,7 +32,7 @@ def test_ingestion_duplicate_conflict_and_latest_status(
         )
 
     def override_database():
-        with Session(integration_engine) as session:
+        with Session(runtime_engine) as session:
             yield session
 
     app.dependency_overrides[get_db] = override_database
@@ -100,6 +101,7 @@ def test_ingestion_duplicate_conflict_and_latest_status(
 
 def test_concurrent_retransmission_creates_one_event(
     integration_engine: Engine,
+    runtime_engine: Engine,
 ) -> None:
     vehicle_id = uuid4()
     event_id = uuid4()
@@ -118,7 +120,7 @@ def test_concurrent_retransmission_creates_one_event(
         )
 
     def override_database():
-        with Session(integration_engine) as session:
+        with Session(runtime_engine) as session:
             yield session
 
     payload = {

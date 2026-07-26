@@ -14,6 +14,7 @@ pytestmark = pytest.mark.integration
 
 def test_repository_preserves_each_accepted_event(
     integration_engine: Engine,
+    runtime_engine: Engine,
 ) -> None:
     vehicle_id = uuid4()
     with integration_engine.begin() as connection:
@@ -27,7 +28,7 @@ def test_repository_preserves_each_accepted_event(
             {"id": vehicle_id, "code": f"REPO-{str(vehicle_id)[:8].upper()}"},
         )
 
-    with Session(integration_engine) as session:
+    with Session(runtime_engine) as session:
         for speed in (Decimal("10.00"), Decimal("20.00")):
             inserted = TelemetryRepository.insert_if_absent(
                 session,
