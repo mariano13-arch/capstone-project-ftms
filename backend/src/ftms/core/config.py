@@ -34,8 +34,28 @@ class Settings(BaseSettings):
         le=3600,
         validation_alias="FTMS_STALE_AFTER_SECONDS",
     )
+    session_cookie_name: str = Field(
+        default="ftms_session",
+        validation_alias="FTMS_SESSION_COOKIE_NAME",
+    )
+    session_cookie_secure: bool = Field(
+        default=False,
+        validation_alias="FTMS_SESSION_COOKIE_SECURE",
+    )
+    session_ttl_hours: int = Field(
+        default=12,
+        ge=1,
+        le=168,
+        validation_alias="FTMS_SESSION_TTL_HOURS",
+    )
 
-    @field_validator("db_host", "db_name", "db_user", "db_password")
+    @field_validator(
+        "db_host",
+        "db_name",
+        "db_user",
+        "db_password",
+        "session_cookie_name",
+    )
     @classmethod
     def must_not_be_blank(cls, value: str) -> str:
         if not value.strip():
