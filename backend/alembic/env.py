@@ -7,6 +7,8 @@ from sqlalchemy import engine_from_config, pool
 
 from ftms.core.config import get_settings
 from ftms.core.database import Base
+from ftms.modules.fleet import models as fleet_models  # noqa: F401
+from ftms.modules.telemetry import models as telemetry_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:
@@ -16,6 +18,9 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
+    configured_url = config.get_main_option("sqlalchemy.url")
+    if configured_url:
+        return configured_url
     return get_settings().database_url.render_as_string(hide_password=False)
 
 
