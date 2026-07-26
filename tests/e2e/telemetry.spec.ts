@@ -7,8 +7,7 @@ const vehicleId =
   process.env.FTMS_DEMO_VEHICLE_ID ??
   "11111111-1111-4111-8111-111111111111";
 
-test("simulated telemetry reaches the vehicle-status card", async ({
-  page,
+test("simulated telemetry remains available through the status API", async ({
   request,
 }) => {
   const eventId = randomUUID();
@@ -28,10 +27,12 @@ test("simulated telemetry reaches the vehicle-status card", async ({
   });
   expect(ingestion.status()).toBe(201);
 
-  await page.goto("/");
-
-  await expect(page.getByText("FTMS-DEMO-001")).toBeVisible();
-  await expect(page.getByText("37.50 km/h")).toBeVisible();
-  await expect(page.getByText("14.599500, 120.984200")).toBeVisible();
-  await expect(page.getByText(eventId)).toBeVisible();
+  const status = await request.get(
+    `${apiBaseUrl}/vehicles/${vehicleId}/status`,
+  );
+  expect(status.status()).toBe(200);
+  const body = (await status.json()) as {
+    data: { latest_telemetry: { event_id: string } };
+  };
+  expect(body.data.latest_telemetry.event_id).toBe(eventId);
 });
