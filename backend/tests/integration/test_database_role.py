@@ -18,6 +18,18 @@ def test_runtime_role_has_only_required_table_privileges(
             text(
                 """
                 SELECT
+                    has_table_privilege(:role, 'auth.users', 'SELECT')
+                        AS can_read_users,
+                    has_table_privilege(:role, 'auth.users', 'INSERT')
+                        AS can_insert_users,
+                    has_table_privilege(:role, 'auth.sessions', 'SELECT')
+                        AS can_read_sessions,
+                    has_table_privilege(:role, 'auth.sessions', 'INSERT')
+                        AS can_insert_sessions,
+                    has_table_privilege(:role, 'auth.sessions', 'DELETE')
+                        AS can_delete_sessions,
+                    has_table_privilege(:role, 'auth.sessions', 'UPDATE')
+                        AS can_update_sessions,
                     has_table_privilege(:role, 'fleet.vehicles', 'SELECT')
                         AS can_read_vehicles,
                     has_table_privilege(:role, 'fleet.vehicles', 'INSERT')
@@ -36,6 +48,12 @@ def test_runtime_role_has_only_required_table_privileges(
         ).mappings().one()
 
     assert privileges == {
+        "can_read_users": True,
+        "can_insert_users": False,
+        "can_read_sessions": True,
+        "can_insert_sessions": True,
+        "can_delete_sessions": True,
+        "can_update_sessions": False,
         "can_read_vehicles": True,
         "can_insert_vehicles": False,
         "can_read_events": True,
