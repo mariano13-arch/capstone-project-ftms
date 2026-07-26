@@ -87,21 +87,39 @@ def bootstrap_database_role(settings: BootstrapSettings) -> None:
                 )
             )
             cursor.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
-            cursor.execute("REVOKE ALL ON SCHEMA fleet, telemetry FROM PUBLIC")
+            cursor.execute(
+                "REVOKE ALL ON SCHEMA auth, fleet, telemetry FROM PUBLIC"
+            )
             cursor.execute(
                 sql.SQL(
-                    "REVOKE ALL ON ALL TABLES IN SCHEMA fleet, telemetry FROM {}"
+                    """
+                    REVOKE ALL ON ALL TABLES
+                    IN SCHEMA auth, fleet, telemetry FROM {}
+                    """
                 ).format(role_identifier)
             )
             cursor.execute(
                 sql.SQL(
-                    "REVOKE ALL ON ALL SEQUENCES IN SCHEMA fleet, telemetry FROM {}"
+                    """
+                    REVOKE ALL ON ALL SEQUENCES
+                    IN SCHEMA auth, fleet, telemetry FROM {}
+                    """
                 ).format(role_identifier)
             )
             cursor.execute(
-                sql.SQL("GRANT USAGE ON SCHEMA fleet, telemetry TO {}").format(
+                sql.SQL(
+                    "GRANT USAGE ON SCHEMA auth, fleet, telemetry TO {}"
+                ).format(role_identifier)
+            )
+            cursor.execute(
+                sql.SQL("GRANT SELECT ON auth.users TO {}").format(
                     role_identifier
                 )
+            )
+            cursor.execute(
+                sql.SQL(
+                    "GRANT SELECT, INSERT, DELETE ON auth.sessions TO {}"
+                ).format(role_identifier)
             )
             cursor.execute(
                 sql.SQL("GRANT SELECT ON fleet.vehicles TO {}").format(

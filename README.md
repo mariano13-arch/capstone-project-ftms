@@ -2,13 +2,17 @@
 
 FTMS is a bounded subsystem of a larger Hotel and Restaurant Management System. This repository contains only the FTMS modular monolith and its telemetry simulator.
 
-Milestone 1 implements a pilot-ready vertical slice with seeded and simulated data:
+The repository includes the telemetry vertical slice and its first authentication
+slice:
 
 ```text
 Simulator -> FastAPI -> PostgreSQL/PostGIS -> latest-status API -> React
+React login -> FastAPI -> PostgreSQL-backed session -> protected React route
 ```
 
-Authentication, WebSockets, maps, physical devices, analytics, optimization, ETL, production deployment, and cross-subsystem implementation are explicitly deferred.
+WebSockets, maps, physical devices, analytics, optimization, ETL, production
+deployment, cross-subsystem implementation, and advanced authentication features
+remain deferred.
 
 ## Prerequisites
 
@@ -27,7 +31,9 @@ Create an ignored local environment file:
 Copy-Item .env.example .env
 ```
 
-The example credentials are development-only; change them before sharing an environment.
+Set `FTMS_DEV_ADMIN_PASSWORD` to a local development password. The values in
+`.env.example` are illustrative only and must not be reused outside local
+development.
 
 Build and start the database, migrations, role bootstrap, seed, API, and frontend:
 
@@ -36,7 +42,15 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Open `http://localhost:5173`. The database is intentionally not published to the host.
+Open `http://localhost:5173/login` and sign in using
+`FTMS_DEV_ADMIN_EMAIL` and `FTMS_DEV_ADMIN_PASSWORD` from `.env`. The
+database is intentionally not published to the host.
+
+The development seed creates or reconciles one active `super_admin`. Its password
+is Argon2-hashed before storage. Changing the configured password and rerunning
+the seed rotates the hash and invalidates that user's existing sessions. Keep
+`FTMS_SESSION_COOKIE_SECURE=false` only for local HTTP; set it to `true` behind
+HTTPS.
 
 Submit one simulated event:
 
@@ -89,12 +103,15 @@ docker compose --profile e2e run --rm e2e
 
 ## Database roles and existing volumes
 
-Alembic and demo seeding use `ftms_owner`. FastAPI uses `ftms_app`, which can read vehicles and read/insert telemetry but cannot update or delete raw telemetry.
+Alembic and development seeding use `ftms_owner`. FastAPI uses `ftms_app`,
+which can authenticate users, manage hashed session records, read vehicles, and
+read/insert telemetry. It cannot modify users or update/delete raw telemetry.
 
 The role-bootstrap job reconciles the runtime password and privileges on every start without replacing data. Changing the owner password in `.env` does not change the owner password inside an existing PostgreSQL volume; rotate it administratively or perform an intentional local-volume reset.
 
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [Authentication API v1](docs/api/auth-v1.md)
 - [Telemetry API v1](docs/api/telemetry-v1.md)
 - [ADR 0001: Modular monolith](docs/decisions/0001-modular-monolith.md)

@@ -7,6 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 from ftms.core.config import get_settings
 from ftms.core.database import Base
+from ftms.modules.auth import models as auth_models  # noqa: F401
 from ftms.modules.fleet import models as fleet_models  # noqa: F401
 from ftms.modules.telemetry import models as telemetry_models  # noqa: F401
 

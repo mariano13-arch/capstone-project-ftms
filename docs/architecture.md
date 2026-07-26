@@ -8,10 +8,11 @@ Milestone 1 is a local-development prototype that uses only a seeded demo vehicl
 
 ## Modular monolith
 
-The central platform consists of one React frontend, one FastAPI application, and one PostgreSQL 17/PostGIS database. The FastAPI application contains internal `fleet` and `telemetry` modules that share a process and transaction boundary while exposing behavior through module services rather than cross-module repository access.
+The central platform consists of one React frontend, one FastAPI application, and one PostgreSQL 17/PostGIS database. The FastAPI application contains internal `auth`, `fleet`, and `telemetry` modules that share a process and transaction boundary while exposing behavior through module services rather than cross-module repository access.
 
 Logical PostgreSQL schemas mirror these boundaries:
 
+- `auth` owns local users and database-backed sessions.
 - `fleet` owns vehicle identity and status metadata.
 - `telemetry` owns immutable telemetry events.
 
@@ -28,10 +29,21 @@ The telemetry simulator is an external development client, not a microservice. I
 
 Raw accepted events are append-only. `raw_payload` is JSONB for audit and debugging; JSONB does not preserve the original HTTP body byte-for-byte. Real-time ingestion remains separate from future batch ETL.
 
-## Security boundary
+## Authentication boundary
 
-Milestone 1 ingestion is unauthenticated and local-development-only. The database is not exposed to the host. FastAPI uses a restricted runtime role, while migrations and seeding use the owner role. Physical-device trust and cross-subsystem authentication remain TBD.
+The first authentication slice supports one seeded local `super_admin`. Passwords
+are Argon2 hashes, and opaque browser tokens are stored only as SHA-256 hashes in
+`auth.sessions`. The browser receives the token in an HttpOnly, SameSite cookie;
+the Secure flag is configurable for local HTTP and required for HTTPS.
+
+This slice protects the minimal React authenticated route. Telemetry endpoints
+remain unchanged and local-development-only. The database is not exposed to the
+host. FastAPI uses a restricted runtime role, while migrations and seeding use
+the owner role. Physical-device trust, shared identity, and cross-subsystem
+authentication remain TBD.
 
 ## Deferred capabilities
 
-WebSockets, firmware, physical sensors, TensorFlow Lite Micro, XGBoost, OR-Tools, ETL/reporting, authentication/RBAC, maps, production deployment, and cross-subsystem APIs are deferred.
+WebSockets, firmware, physical sensors, TensorFlow Lite Micro, XGBoost, OR-Tools,
+ETL/reporting, role management, password reset, email verification, social
+login, 2FA, maps, production deployment, and cross-subsystem APIs are deferred.
