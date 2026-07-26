@@ -15,7 +15,7 @@ test("administrator can log in, restore identity, and log out", async ({
   ).toBeVisible();
 
   await page.getByLabel("Email").fill(adminEmail);
-  await page.getByLabel("Password").fill(adminPassword ?? "");
+  await page.getByLabel("Password", { exact: true }).fill(adminPassword ?? "");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(
