@@ -19,6 +19,22 @@ export function AppLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
+    // CSS uses max-width: 900px for drawer mode, so 901px begins desktop mode.
+    const desktopViewport = window.matchMedia("(min-width: 901px)");
+
+    function handleViewportChange(event: MediaQueryListEvent) {
+      if (event.matches) {
+        setNavigationOpen(false);
+      }
+    }
+
+    desktopViewport.addEventListener("change", handleViewportChange);
+    return () => {
+      desktopViewport.removeEventListener("change", handleViewportChange);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!navigationOpen) {
       return;
     }

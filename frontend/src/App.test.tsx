@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { App } from "./App";
@@ -28,6 +34,45 @@ const admin: AuthenticatedUser = {
   role: "super_admin",
 };
 
+type MediaQueryChangeListener = (event: MediaQueryListEvent) => void;
+
+function installDesktopViewportMock() {
+  const listeners = new Set<MediaQueryChangeListener>();
+  let matches = false;
+  const media = "(min-width: 901px)";
+  const mediaQueryList = {
+    get matches() {
+      return matches;
+    },
+    media,
+    onchange: null,
+    addEventListener: (
+      _type: string,
+      listener: EventListenerOrEventListenerObject,
+    ) => listeners.add(listener as MediaQueryChangeListener),
+    removeEventListener: (
+      _type: string,
+      listener: EventListenerOrEventListenerObject,
+    ) => listeners.delete(listener as MediaQueryChangeListener),
+    addListener: (listener: MediaQueryChangeListener) =>
+      listeners.add(listener),
+    removeListener: (listener: MediaQueryChangeListener) =>
+      listeners.delete(listener),
+    dispatchEvent: () => true,
+  } as MediaQueryList;
+
+  vi.stubGlobal("matchMedia", vi.fn(() => mediaQueryList));
+
+  return {
+    listenerCount: () => listeners.size,
+    setDesktopViewport(nextMatches: boolean) {
+      matches = nextMatches;
+      const event = { matches, media } as MediaQueryListEvent;
+      listeners.forEach((listener) => listener(event));
+    },
+  };
+}
+
 function renderApp(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -39,10 +84,19 @@ function renderApp(path: string) {
 }
 
 describe("authentication routes", () => {
+  let viewport: ReturnType<typeof installDesktopViewportMock>;
+
   beforeEach(() => {
+    viewport = installDesktopViewportMock();
+    document.body.style.overflow = "";
     vi.mocked(getCurrentUser).mockReset();
     vi.mocked(login).mockReset();
     vi.mocked(logout).mockReset();
+  });
+
+  afterEach(() => {
+    document.body.style.overflow = "";
+    vi.unstubAllGlobals();
   });
 
   it("redirects an unauthenticated visitor to login", async () => {
@@ -197,6 +251,61 @@ describe("authentication routes", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
     expect(menuButton).toHaveFocus();
+  });
+
+  it("closes the mobile drawer and restores scrolling in desktop mode", async () => {
+    document.body.style.overflow = "auto";
+    vi.mocked(getCurrentUser).mockResolvedValue(admin);
+    renderApp("/");
+
+    const menuButton = await screen.findByRole("button", {
+      name: "Open navigation",
+    });
+    const logoutButton = screen.getByRole("button", { name: "Logout" });
+
+    fireEvent.click(menuButton);
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(document.body.style.overflow).toBe("hidden"));
+
+    logoutButton.focus();
+    act(() => viewport.setDesktopViewport(true));
+
+    await waitFor(() =>
+      expect(menuButton).toHaveAttribute("aria-expanded", "false"),
+    );
+    expect(document.body.style.overflow).toBe("auto");
+    expect(logoutButton).toHaveFocus();
+    expect(menuButton).not.toHaveFocus();
+
+    act(() => viewport.setDesktopViewport(false));
+    fireEvent.click(menuButton);
+
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(document.body.style.overflow).toBe("hidden"));
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Close navigation" })[1],
+    );
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(document.body.style.overflow).toBe("auto");
+    expect(menuButton).toHaveFocus();
+  });
+
+  it("cleans up viewport and overflow state when the layout unmounts", async () => {
+    document.body.style.overflow = "scroll";
+    vi.mocked(getCurrentUser).mockResolvedValue(admin);
+    const { unmount } = renderApp("/");
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Open navigation" }),
+    );
+    await waitFor(() => expect(document.body.style.overflow).toBe("hidden"));
+    expect(viewport.listenerCount()).toBe(1);
+
+    unmount();
+
+    expect(document.body.style.overflow).toBe("scroll");
+    expect(viewport.listenerCount()).toBe(0);
   });
 
   it("shows a stable invalid-credentials error", async () => {
