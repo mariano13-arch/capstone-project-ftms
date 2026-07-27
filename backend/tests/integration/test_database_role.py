@@ -34,6 +34,10 @@ def test_runtime_role_has_only_required_table_privileges(
                         AS can_read_vehicles,
                     has_table_privilege(:role, 'fleet.vehicles', 'INSERT')
                         AS can_insert_vehicles,
+                    has_table_privilege(:role, 'fleet.vehicles', 'UPDATE')
+                        AS can_update_vehicles,
+                    has_table_privilege(:role, 'fleet.vehicles', 'DELETE')
+                        AS can_delete_vehicles,
                     has_table_privilege(:role, 'telemetry.events', 'SELECT')
                         AS can_read_events,
                     has_table_privilege(:role, 'telemetry.events', 'INSERT')
@@ -55,7 +59,9 @@ def test_runtime_role_has_only_required_table_privileges(
         "can_delete_sessions": True,
         "can_update_sessions": False,
         "can_read_vehicles": True,
-        "can_insert_vehicles": False,
+        "can_insert_vehicles": True,
+        "can_update_vehicles": True,
+        "can_delete_vehicles": False,
         "can_read_events": True,
         "can_insert_events": True,
         "can_update_events": False,
@@ -119,14 +125,32 @@ def test_runtime_role_has_only_required_table_privileges(
                 {"event_id": event_id},
             )
 
+    runtime_vehicle_id = uuid4()
+    with runtime_engine.begin() as connection:
+        connection.execute(
+            text(
+                """
+                INSERT INTO fleet.vehicles (
+                    id, vehicle_code, display_name, plate_number, vehicle_type
+                ) VALUES (
+                    :id, :code, 'Runtime Vehicle', :plate, 'van'
+                )
+                """
+            ),
+            {
+                "id": runtime_vehicle_id,
+                "code": f"APP-{str(runtime_vehicle_id)[:8].upper()}",
+                "plate": f"APP-{str(runtime_vehicle_id)[:8].upper()}",
+            },
+        )
+        connection.execute(
+            text("UPDATE fleet.vehicles SET display_name = 'Updated' WHERE id = :id"),
+            {"id": runtime_vehicle_id},
+        )
+
     with pytest.raises(exc.DBAPIError):
         with runtime_engine.begin() as connection:
             connection.execute(
-                text(
-                    """
-                    INSERT INTO fleet.vehicles (id, vehicle_code, display_name)
-                    VALUES (:id, 'ROLE-DENIED', 'Denied Vehicle')
-                    """
-                ),
-                {"id": uuid4()},
+                text("DELETE FROM fleet.vehicles WHERE id = :id"),
+                {"id": runtime_vehicle_id},
             )

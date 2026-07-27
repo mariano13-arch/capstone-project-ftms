@@ -112,7 +112,7 @@ export function LoginPage() {
           <header className="login-form-panel__header">
             <p className="login-eyebrow">Operations Portal</p>
             <h1 id="login-title">
-              <span>Fleet &amp; Transportation</span>
+              <span>Fleet &amp; Transportation</span>{" "}
               Management System
             </h1>
             <p>Sign in to access the operations dashboard.</p>

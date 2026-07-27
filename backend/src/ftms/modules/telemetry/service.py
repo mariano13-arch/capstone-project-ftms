@@ -84,7 +84,9 @@ class TelemetryService:
         session: Session,
         vehicle_id: UUID,
     ) -> StatusResult:
-        vehicle = self.fleet_service.require_active_vehicle(session, vehicle_id)
+        # Historical status remains readable when lifecycle management deactivates
+        # a vehicle; only new telemetry ingestion requires an active vehicle.
+        vehicle = self.fleet_service.require_vehicle(session, vehicle_id)
         telemetry = self.repository.get_latest_for_vehicle(session, vehicle_id)
         return StatusResult(vehicle=vehicle, telemetry=telemetry)
 

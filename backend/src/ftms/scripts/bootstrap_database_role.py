@@ -122,7 +122,7 @@ def bootstrap_database_role(settings: BootstrapSettings) -> None:
                 ).format(role_identifier)
             )
             cursor.execute(
-                sql.SQL("GRANT SELECT ON fleet.vehicles TO {}").format(
+                sql.SQL("GRANT SELECT, INSERT, UPDATE ON fleet.vehicles TO {}").format(
                     role_identifier
                 )
             )
