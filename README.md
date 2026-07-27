@@ -104,8 +104,9 @@ docker compose --profile e2e run --rm e2e
 ## Database roles and existing volumes
 
 Alembic and development seeding use `ftms_owner`. FastAPI uses `ftms_app`,
-which can authenticate users, manage hashed session records, read vehicles, and
-read/insert telemetry. It cannot modify users or update/delete raw telemetry.
+which can authenticate users, manage hashed session records, read/create/update
+vehicles, and read/insert telemetry. It cannot delete vehicles, modify users,
+or update/delete raw telemetry.
 
 The role-bootstrap job reconciles the runtime password and privileges on every start without replacing data. Changing the owner password in `.env` does not change the owner password inside an existing PostgreSQL volume; rotate it administratively or perform an intentional local-volume reset.
 
@@ -113,5 +114,6 @@ The role-bootstrap job reconciles the runtime password and privileges on every s
 
 - [Architecture](docs/architecture.md)
 - [Authentication API v1](docs/api/auth-v1.md)
+- [Vehicle Management API v1](docs/api/vehicles-v1.md)
 - [Telemetry API v1](docs/api/telemetry-v1.md)
 - [ADR 0001: Modular monolith](docs/decisions/0001-modular-monolith.md)

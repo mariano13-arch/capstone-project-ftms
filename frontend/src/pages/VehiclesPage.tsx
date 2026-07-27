@@ -1,11 +1,5 @@
-import { PagePlaceholder } from "../components/layout/PagePlaceholder";
+import { VehicleRegistry } from "../features/vehicles/VehicleRegistry";
 
 export function VehiclesPage() {
-  return (
-    <PagePlaceholder
-      title="Vehicles"
-      description="Vehicle records, availability, and FTMS-specific fleet details will be managed here."
-      icon="vehicles"
-    />
-  );
+  return <VehicleRegistry />;
 }

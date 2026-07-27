@@ -42,6 +42,11 @@ host. FastAPI uses a restricted runtime role, while migrations and seeding use
 the owner role. Physical-device trust, shared identity, and cross-subsystem
 authentication remain TBD.
 
+The fleet module owns the vehicle registry and reversible lifecycle state.
+Authenticated reads and Super Admin mutations stay within the modular monolith.
+Deactivation preserves prior telemetry while the existing active-vehicle check
+blocks new ingestion until reactivation.
+
 ## Deferred capabilities
 
 WebSockets, firmware, physical sensors, TensorFlow Lite Micro, XGBoost, OR-Tools,

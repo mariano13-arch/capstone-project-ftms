@@ -15,6 +15,19 @@ def test_initial_migration_objects_exist(integration_engine: Engine) -> None:
     assert "events" in inspector.get_table_names(schema="telemetry")
     assert "users" in inspector.get_table_names(schema="auth")
     assert "sessions" in inspector.get_table_names(schema="auth")
+    vehicle_columns = {
+        column["name"] for column in inspector.get_columns("vehicles", schema="fleet")
+    }
+    assert {
+        "plate_number",
+        "vehicle_type",
+        "make",
+        "model",
+        "model_year",
+        "passenger_capacity",
+        "service_status",
+        "updated_at",
+    }.issubset(vehicle_columns)
 
     with integration_engine.connect() as connection:
         postgis_version = connection.scalar(text("SELECT postgis_version()"))
