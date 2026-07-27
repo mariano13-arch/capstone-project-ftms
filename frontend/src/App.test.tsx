@@ -228,7 +228,7 @@ describe("authentication routes", () => {
     }
   });
 
-  it("opens and closes the mobile navigation accessibly", async () => {
+  it("opens on the first interaction and closes the mobile navigation accessibly", async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(admin);
     renderApp("/");
 
@@ -247,6 +247,7 @@ describe("authentication routes", () => {
         screen.getAllByRole("button", { name: "Close navigation" })[1],
       ).toHaveFocus(),
     );
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
