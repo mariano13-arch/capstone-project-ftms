@@ -89,10 +89,10 @@ describe("authentication routes", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "Development Super Admin",
+        name: "Welcome back, Development Super Admin",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("super_admin")).toBeInTheDocument();
+    expect(screen.getByText("Super Admin")).toBeInTheDocument();
   });
 
   it("validates fields and toggles password visibility", async () => {
@@ -114,7 +114,7 @@ describe("authentication routes", () => {
     expect(password).toHaveAttribute("type", "text");
   });
 
-  it("logs in and renders the minimal protected page", async () => {
+  it("logs in and renders the protected dashboard shell", async () => {
     vi.mocked(getCurrentUser).mockRejectedValue(
       new AuthApiError("Authentication is required.", 401, "unauthenticated"),
     );
@@ -135,11 +135,68 @@ describe("authentication routes", () => {
     );
     expect(
       await screen.findByRole("heading", {
-        name: "Development Super Admin",
+        name: "Welcome back, Development Super Admin",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("super_admin")).toBeInTheDocument();
+    expect(screen.getByText("Super Admin")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+  });
+
+  it("renders every protected navigation destination", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(admin);
+    renderApp("/");
+
+    const navigation = await screen.findByRole("navigation", {
+      name: "Primary navigation",
+    });
+    const destinations = [
+      ["Dashboard", "Welcome back, Development Super Admin"],
+      ["Vehicles", "Vehicles"],
+      ["Live Tracking", "Live Tracking"],
+      ["Dispatching", "Dispatching"],
+      ["Drivers", "Drivers"],
+      ["Fuel Analytics", "Fuel Analytics"],
+      ["Maintenance", "Maintenance"],
+      ["Reports", "Reports"],
+      ["System Settings", "System Settings"],
+    ] as const;
+
+    expect(navigation).toBeInTheDocument();
+
+    for (const [linkName, headingName] of destinations) {
+      const link = screen.getByRole("link", { name: linkName });
+      fireEvent.click(link);
+
+      expect(
+        await screen.findByRole("heading", { name: headingName }),
+      ).toBeInTheDocument();
+      expect(link).toHaveAttribute("aria-current", "page");
+    }
+  });
+
+  it("opens and closes the mobile navigation accessibly", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(admin);
+    renderApp("/");
+
+    const menuButton = await screen.findByRole("button", {
+      name: "Open navigation",
+    });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(menuButton);
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getAllByRole("button", { name: "Close navigation" })).toHaveLength(
+      2,
+    );
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: "Close navigation" })[1],
+      ).toHaveFocus(),
+    );
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(menuButton).toHaveFocus();
   });
 
   it("shows a stable invalid-credentials error", async () => {

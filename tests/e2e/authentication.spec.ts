@@ -21,14 +21,21 @@ test("administrator can log in, restore identity, and log out", async ({
   await page.getByRole("button", { name: "Sign In" }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Development Super Admin" }),
+    page.getByRole("heading", {
+      name: "Welcome back, Development Super Admin",
+    }),
   ).toBeVisible();
-  await expect(page.getByText("super_admin")).toBeVisible();
+  await expect(page.getByText("Super Admin", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Vehicles" }).click();
+  await expect(page.getByRole("heading", { name: "Vehicles" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Vehicles" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Development Super Admin" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vehicles" })).toBeVisible();
 
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(
