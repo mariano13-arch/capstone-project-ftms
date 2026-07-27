@@ -11,12 +11,14 @@ test("administrator can log in, restore identity, and log out", async ({
 
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Sign in to FTMS" }),
+    page.getByRole("heading", {
+      name: "Fleet & Transportation Management System",
+    }),
   ).toBeVisible();
 
-  await page.getByLabel("Email").fill(adminEmail);
+  await page.getByLabel("Email address", { exact: true }).fill(adminEmail);
   await page.getByLabel("Password", { exact: true }).fill(adminPassword ?? "");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign In" }).click();
 
   await expect(
     page.getByRole("heading", { name: "Development Super Admin" }),
@@ -30,6 +32,8 @@ test("administrator can log in, restore identity, and log out", async ({
 
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(
-    page.getByRole("heading", { name: "Sign in to FTMS" }),
+    page.getByRole("heading", {
+      name: "Fleet & Transportation Management System",
+    }),
   ).toBeVisible();
 });

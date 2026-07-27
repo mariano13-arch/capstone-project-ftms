@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { useAuth } from "./auth/useAuth";
+import { BrandedLoadingScreen } from "./components/brand/BrandedLoadingScreen";
 import { LoginPage } from "./pages/LoginPage";
 import { ProtectedPage } from "./pages/ProtectedPage";
 
@@ -9,7 +10,7 @@ function LoginRoute() {
   const { status } = useAuth();
 
   if (status === "checking") {
-    return <p role="status">Checking your session…</p>;
+    return <BrandedLoadingScreen />;
   }
   if (status === "authenticated") {
     return <Navigate to="/" replace />;
