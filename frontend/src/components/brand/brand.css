@@ -1,0 +1,150 @@
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.78rem;
+  width: fit-content;
+}
+
+.brand-mark__monogram {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 78%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-brand);
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.brand-mark__wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.brand-mark__wordmark strong {
+  font-family: var(--font-brand);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+}
+
+.brand-mark__wordmark small {
+  margin-top: 0.38rem;
+  color: var(--color-gold);
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.36em;
+}
+
+.brand-mark--dark {
+  color: var(--color-burgundy-dark);
+}
+
+.brand-mark--light {
+  color: var(--color-surface);
+}
+
+.brand-mark--light .brand-mark__monogram {
+  color: #f7e9c8;
+  border-color: rgb(218 184 111 / 78%);
+}
+
+.brand-mark--light .brand-mark__wordmark small {
+  color: #e1c681;
+}
+
+.brand-mark--compact .brand-mark__monogram {
+  width: 2.45rem;
+  height: 2.45rem;
+  font-size: 1.4rem;
+}
+
+.brand-mark--compact .brand-mark__wordmark strong {
+  font-size: 0.88rem;
+}
+
+.brand-loading {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 2rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(181 138 42 / 8%), transparent 28rem),
+    var(--color-cream);
+}
+
+.brand-loading__content {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  animation: brand-loading-enter 800ms ease both;
+}
+
+.brand-loading__content p {
+  margin: 1.5rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.brand-loading__dots {
+  display: inline-flex;
+  gap: 0.42rem;
+  margin-top: 1rem;
+}
+
+.brand-loading__dots i {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  animation: brand-dot-pulse 1.2s ease-in-out infinite;
+  background: var(--color-gold);
+}
+
+.brand-loading__dots i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.brand-loading__dots i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes brand-loading-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes brand-dot-pulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.78);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loading__content,
+  .brand-loading__dots i {
+    animation: none;
+  }
+}

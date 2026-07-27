@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
+import { BrandedLoadingScreen } from "../components/brand/BrandedLoadingScreen";
 import { useAuth } from "./useAuth";
 
 export function ProtectedRoute() {
@@ -7,7 +8,7 @@ export function ProtectedRoute() {
   const location = useLocation();
 
   if (status === "checking") {
-    return <p role="status">Checking your session…</p>;
+    return <BrandedLoadingScreen />;
   }
   if (status !== "authenticated") {
     return (

@@ -53,8 +53,29 @@ describe("authentication routes", () => {
     renderApp("/");
 
     expect(
-      await screen.findByRole("heading", { name: "Sign in to FTMS" }),
+      await screen.findByRole("heading", {
+        name: "Fleet & Transportation Management System",
+      }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Intelligent fleet monitoring, dispatching, and vehicle analytics for hospitality operations.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByLabelText("Oxford Suites Makati")).toHaveLength(2);
+  });
+
+  it("shows the branded loader while restoring a session", () => {
+    vi.mocked(getCurrentUser).mockReturnValue(new Promise(() => {}));
+
+    renderApp("/login");
+
+    expect(
+      screen.getByRole("status", {
+        name: "Initializing Fleet Operations",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Oxford Suites Makati")).toBeInTheDocument();
   });
 
   it("redirects an authenticated visitor away from login", async () => {
@@ -75,7 +96,7 @@ describe("authentication routes", () => {
       new AuthApiError("Authentication is required.", 401, "unauthenticated"),
     );
     renderApp("/login");
-    const submit = await screen.findByRole("button", { name: "Sign in" });
+    const submit = await screen.findByRole("button", { name: "Sign In" });
 
     fireEvent.click(submit);
 
@@ -96,13 +117,13 @@ describe("authentication routes", () => {
     vi.mocked(login).mockResolvedValue(admin);
     renderApp("/login");
 
-    fireEvent.change(await screen.findByLabelText("Email"), {
+    fireEvent.change(await screen.findByLabelText("Email address"), {
       target: { value: " ADMIN@example.com " },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "development-password" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
     expect(login).toHaveBeenCalledWith(
       "ADMIN@example.com",
@@ -130,13 +151,13 @@ describe("authentication routes", () => {
     );
     renderApp("/login");
 
-    fireEvent.change(await screen.findByLabelText("Email"), {
+    fireEvent.change(await screen.findByLabelText("Email address"), {
       target: { value: "admin@example.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "incorrect" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
     expect(
       await screen.findByRole("alert", {
@@ -154,7 +175,31 @@ describe("authentication routes", () => {
 
     await waitFor(() => expect(logout).toHaveBeenCalledOnce());
     expect(
-      await screen.findByRole("heading", { name: "Sign in to FTMS" }),
+      await screen.findByRole("heading", {
+        name: "Fleet & Transportation Management System",
+      }),
     ).toBeInTheDocument();
+  });
+
+  it("disables login controls while authentication is pending", async () => {
+    vi.mocked(getCurrentUser).mockRejectedValue(
+      new AuthApiError("Authentication is required.", 401, "unauthenticated"),
+    );
+    vi.mocked(login).mockReturnValue(new Promise(() => {}));
+    renderApp("/login");
+
+    const email = await screen.findByLabelText("Email address");
+    const password = screen.getByLabelText("Password");
+    fireEvent.change(email, { target: { value: "admin@example.com" } });
+    fireEvent.change(password, {
+      target: { value: "development-password" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Signing in…" }),
+    ).toBeDisabled();
+    expect(email).toBeDisabled();
+    expect(password).toBeDisabled();
   });
 });
