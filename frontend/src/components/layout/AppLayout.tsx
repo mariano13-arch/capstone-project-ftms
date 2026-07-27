@@ -13,9 +13,13 @@ export function AppLayout() {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousPathnameRef = useRef(location.pathname);
 
   useEffect(() => {
-    setNavigationOpen(false);
+    if (previousPathnameRef.current !== location.pathname) {
+      previousPathnameRef.current = location.pathname;
+      setNavigationOpen(false);
+    }
   }, [location.pathname]);
 
   useEffect(() => {
