@@ -62,7 +62,9 @@ describe("authentication routes", () => {
         "Intelligent fleet monitoring, dispatching, and vehicle analytics for hospitality operations.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByLabelText("Oxford Suites Makati")).toHaveLength(2);
+    expect(
+      screen.getAllByRole("img", { name: "Oxford Suites Makati" }),
+    ).toHaveLength(2);
   });
 
   it("shows the branded loader while restoring a session", () => {
@@ -75,7 +77,9 @@ describe("authentication routes", () => {
         name: "Initializing Fleet Operations",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Oxford Suites Makati")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Oxford Suites Makati" }),
+    ).toBeInTheDocument();
   });
 
   it("redirects an authenticated visitor away from login", async () => {

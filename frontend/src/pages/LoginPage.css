@@ -6,6 +6,11 @@
   background: var(--color-cream);
 }
 
+.login-layout ::selection {
+  color: var(--color-surface);
+  background: var(--color-burgundy);
+}
+
 .login-brand-panel {
   position: relative;
   isolation: isolate;
@@ -567,6 +572,6 @@
   }
 
   .login-submit__spinner {
-    animation-duration: 1.4s;
+    animation: none;
   }
 }

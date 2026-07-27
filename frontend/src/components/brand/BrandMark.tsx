@@ -18,7 +18,11 @@ export function BrandMark({
     .join(" ");
 
   return (
-    <div className={classes} aria-label="Oxford Suites Makati">
+    <div
+      className={classes}
+      role="img"
+      aria-label="Oxford Suites Makati"
+    >
       <span className="brand-mark__monogram" aria-hidden="true">
         O
       </span>
